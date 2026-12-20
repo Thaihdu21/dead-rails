@@ -2,494 +2,932 @@
 <html lang="vi">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AI vs AI - Khám phá nhau</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI vs AI Chess</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 <style>
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body {
-    font-family: 'Segoe UI', sans-serif;
-    background: #0f0f1a;
-    color: #e0e0e0;
-    min-height: 100vh;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    padding: 20px;
-  }
-  h1 {
-    margin: 20px 0 6px;
-    font-size: 1.8rem;
-    background: linear-gradient(90deg, #7c3aed, #2563eb);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-  }
-  .subtitle {
-    color: #888;
-    font-size: 0.9rem;
-    margin-bottom: 20px;
-  }
-  .setup {
-    display: flex;
-    gap: 10px;
-    margin-bottom: 20px;
-    flex-wrap: wrap;
-    justify-content: center;
-    align-items: center;
-  }
-  input[type="text"] {
-    padding: 10px 14px;
-    border-radius: 8px;
-    border: 1px solid #333;
-    background: #1a1a2e;
-    color: #fff;
-    font-size: 0.95rem;
-    width: 320px;
-  }
-  select {
-    padding: 10px 14px;
-    border-radius: 8px;
-    border: 1px solid #333;
-    background: #1a1a2e;
-    color: #fff;
-    font-size: 0.95rem;
-  }
-  button {
-    padding: 10px 20px;
-    border-radius: 8px;
-    border: none;
-    cursor: pointer;
-    font-size: 0.95rem;
-    font-weight: 600;
-    transition: opacity 0.2s;
-  }
-  button:hover { opacity: 0.85; }
-  #startBtn {
-    background: linear-gradient(90deg, #7c3aed, #2563eb);
-    color: #fff;
-  }
-  #stopBtn {
-    background: #dc2626;
-    color: #fff;
-    display: none;
-  }
-  #clearBtn {
-    background: #374151;
-    color: #fff;
-  }
-
-  .arena {
-    display: flex;
-    gap: 16px;
-    width: 100%;
-    max-width: 1100px;
-    flex: 1;
-  }
-
-  .agent-col {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-  }
-
-  .agent-header {
-    border-radius: 12px;
-    padding: 14px 18px;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    font-weight: 700;
-    font-size: 1rem;
-  }
-  .agent-a .agent-header { background: #1e1b4b; border: 1px solid #4c1d95; }
-  .agent-b .agent-header { background: #1e3a5f; border: 1px solid #1d4ed8; }
-
-  .dot {
-    width: 12px; height: 12px;
-    border-radius: 50%;
-    flex-shrink: 0;
-  }
-  .agent-a .dot { background: #7c3aed; }
-  .agent-b .dot { background: #2563eb; }
-
-  .thinking-indicator {
-    font-size: 0.75rem;
-    color: #888;
-    font-weight: 400;
-    margin-left: auto;
-    animation: blink 1s infinite;
-  }
-  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.2} }
-
-  .model-badge {
-    font-size: 0.7rem;
-    background: #2d2d44;
-    padding: 2px 8px;
-    border-radius: 20px;
-    color: #aaa;
-    margin-left: 4px;
-  }
-
-  .chat-log {
-    flex: 1;
-    background: #12121f;
-    border: 1px solid #2a2a3d;
-    border-radius: 12px;
-    padding: 14px;
-    overflow-y: auto;
-    max-height: 65vh;
-    min-height: 300px;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-  }
-
-  .message {
-    padding: 10px 14px;
-    border-radius: 10px;
-    font-size: 0.88rem;
-    line-height: 1.55;
-    max-width: 100%;
-    animation: fadeIn 0.3s ease;
-  }
-  @keyframes fadeIn { from{opacity:0;transform:translateY(6px)} to{opacity:1;transform:none} }
-
-  .msg-a {
-    background: #1e1b4b;
-    border-left: 3px solid #7c3aed;
-    align-self: flex-start;
-  }
-  .msg-b {
-    background: #1e3a5f;
-    border-left: 3px solid #2563eb;
-    align-self: flex-start;
-  }
-  .msg-system {
-    background: #1a1a1a;
-    border-left: 3px solid #555;
-    color: #777;
-    font-style: italic;
-    font-size: 0.8rem;
-  }
-  .msg-turn {
-    font-size: 0.72rem;
-    color: #666;
-    margin-bottom: 3px;
-  }
-
-  .center-col {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: flex-start;
-    padding-top: 70px;
-    gap: 16px;
-    min-width: 80px;
-  }
-
-  .vs-badge {
-    font-size: 1.5rem;
-    font-weight: 900;
-    color: #555;
-    letter-spacing: 2px;
-  }
-
-  .turn-counter {
-    background: #1a1a2e;
-    border: 1px solid #333;
-    border-radius: 8px;
-    padding: 8px 14px;
-    font-size: 0.8rem;
-    color: #aaa;
-    text-align: center;
-  }
-  .turn-counter span { display: block; font-size: 1.4rem; font-weight: 700; color: #fff; }
-
-  .status-bar {
-    width: 100%;
-    max-width: 1100px;
-    margin-top: 12px;
-    background: #1a1a2e;
-    border: 1px solid #2a2a3d;
-    border-radius: 8px;
-    padding: 8px 16px;
-    font-size: 0.82rem;
-    color: #888;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-  .status-dot {
-    width: 8px; height: 8px;
-    border-radius: 50%;
-    background: #555;
-  }
-  .status-dot.active { background: #22c55e; animation: blink 1s infinite; }
-
-  .delay-label { color: #666; font-size: 0.75rem; }
+:root{--bg:#0f1419;--panel:#171d26;--panel2:#1e2632;--border:#2b3544;--text:#e6edf3;--muted:#8b98a9;--accent:#4f9cf9;--ok:#3fb950;--warn:#d29922;--err:#f85149;--light:#ebd9b4;--dark:#a67c52}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{padding:14px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px}
+header h1{font-size:18px;margin:0}
+header small{color:var(--muted)}
+.layout{display:grid;grid-template-columns:minmax(260px,1fr) minmax(320px,560px) minmax(260px,1fr);gap:16px;padding:16px;max-width:1500px;margin:0 auto;align-items:start}
+.panel{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.panel.active{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.ph{display:flex;align-items:center;gap:8px}
+.ph h2{font-size:16px;margin:0;flex:1}
+.pk.w{color:#fff;text-shadow:0 0 2px #000,0 0 2px #000}
+.pk.b{color:#222;text-shadow:0 0 2px #9aa4b2}
+label{display:flex;flex-direction:column;gap:4px;color:var(--muted);font-size:12px}
+input,select,button,textarea{font:inherit}
+input,select{background:var(--panel2);border:1px solid var(--border);color:var(--text);border-radius:6px;padding:7px 9px;width:100%}
+input:focus,select:focus{outline:1px solid var(--accent)}
+.row{display:flex;gap:6px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.btn,.ib{background:var(--panel2);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:8px 12px;cursor:pointer;display:inline-flex;align-items:center;gap:7px;justify-content:center}
+.btn:hover,.ib:hover{border-color:var(--accent)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#06101f;font-weight:600}
+.btn.danger{border-color:var(--err);color:var(--err)}
+.reply{background:#0c1117;border:1px solid var(--border);border-radius:6px;padding:8px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;color:var(--muted);max-height:110px;overflow:auto;white-space:pre-wrap;word-break:break-word}
+.center{display:flex;flex-direction:column;gap:12px}
+.statusbar{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:10px 14px;display:flex;align-items:center;gap:10px;min-height:44px}
+.statusbar.over{border-color:var(--ok)}
+.board{width:100%;aspect-ratio:1;display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);container-type:inline-size;border:3px solid #3b2f22;border-radius:4px;overflow:hidden;user-select:none}
+.sq{position:relative;display:flex;align-items:center;justify-content:center}
+.sq.l{background:var(--light)}
+.sq.d{background:var(--dark)}
+.sq.last::after{content:"";position:absolute;inset:0;background:rgba(255,235,59,.38)}
+.sq.chk{box-shadow:inset 0 0 0 .6cqw var(--err),inset 0 0 3cqw rgba(248,81,73,.85)}
+.sq i{font-size:8.2cqw;position:relative;z-index:1}
+.pw{color:#fff;text-shadow:0 0 1px #000,0 0 1px #000,0 0 2px #000,1px 1px 2px #000}
+.pb{color:#161616;text-shadow:0 0 1px rgba(255,255,255,.5)}
+.coord{position:absolute;font-size:1.9cqw;font-weight:700;z-index:2;opacity:.75;pointer-events:none}
+.sq.l .coord{color:var(--dark)}
+.sq.d .coord{color:var(--light)}
+.coord.r{top:.4cqw;left:.5cqw}
+.coord.f{bottom:.3cqw;right:.6cqw}
+.controls{display:flex;gap:8px;flex-wrap:wrap}
+.controls .btn{flex:1;min-width:90px}
+.options{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:12px;display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.options .chk{flex-direction:row;align-items:center;gap:8px;color:var(--text)}
+.options .chk input{width:auto}
+.bottom{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:0 16px 24px;max-width:1500px;margin:0 auto}
+.box{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.box h3{margin:0;font-size:14px;display:flex;align-items:center;gap:8px}
+.box h3 .sp{flex:1}
+.moves{height:240px;overflow:auto;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;display:grid;grid-template-columns:auto 1fr 1fr;gap:2px 12px;align-content:start}
+.moves .n{color:var(--muted)}
+.logbox{height:240px;overflow:auto;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px}
+.logbox div{padding:2px 0;border-bottom:1px solid #1c2430;white-space:pre-wrap;word-break:break-word}
+.logbox .t{color:var(--muted)}
+.logbox .info{color:var(--text)}
+.logbox .ok{color:var(--ok)}
+.logbox .warn{color:var(--warn)}
+.logbox .error{color:var(--err)}
+.logbox .debug{color:#7aa2d6}
+.hint{font-size:11px;color:var(--muted);word-break:break-all;font-family:ui-monospace,Menlo,Consolas,monospace}
+.row select{width:auto}
+@media(max-width:1100px){.layout{grid-template-columns:1fr}.center{order:-1}.bottom{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
+<header>
+  <i class="fa-solid fa-chess" style="font-size:22px"></i>
+  <h1>AI vs AI Chess</h1>
+  <small>OpenAI-compatible · Anthropic Messages</small>
+</header>
 
-<h1>🤖 AI vs AI</h1>
-<p class="subtitle">Hai AI khám phá nhau — không có system prompt</p>
-
-<div class="setup">
-  <input type="text" id="apiKey" placeholder="🔑 Groq API Key..." />
-  <select id="modelA">
-    <option value="llama-3.3-70b-versatile">Llama 3.3 70B</option>
-    <option value="llama-3.1-8b-instant">Llama 3.1 8B</option>
-    <option value="mixtral-8x7b-32768">Mixtral 8x7B</option>
-    <option value="gemma2-9b-it">Gemma 2 9B</option>
-    <option value="deepseek-r1-distill-llama-70b">DeepSeek R1 70B</option>
-  </select>
-  <select id="modelB">
-    <option value="gemma2-9b-it">Gemma 2 9B</option>
-    <option value="llama-3.3-70b-versatile">Llama 3.3 70B</option>
-    <option value="llama-3.1-8b-instant">Llama 3.1 8B</option>
-    <option value="mixtral-8x7b-32768">Mixtral 8x7B</option>
-    <option value="deepseek-r1-distill-llama-70b">DeepSeek R1 70B</option>
-  </select>
-  <select id="delaySelect">
-    <option value="1500">Delay: 1.5s</option>
-    <option value="800">Delay: 0.8s</option>
-    <option value="3000">Delay: 3s</option>
-    <option value="5000">Delay: 5s</option>
-  </select>
-  <button id="startBtn" onclick="startConversation()">▶ Bắt đầu</button>
-  <button id="stopBtn" onclick="stopConversation()">⏹ Dừng</button>
-  <button id="clearBtn" onclick="clearAll()">🗑 Xoá</button>
-</div>
-
-<div class="arena">
-  <!-- Agent A -->
-  <div class="agent-col agent-a">
-    <div class="agent-header">
-      <div class="dot"></div>
-      <div>
-        Agent A
-        <span class="model-badge" id="badgeA">—</span>
-      </div>
-      <span class="thinking-indicator" id="thinkA" style="display:none">✦ đang suy nghĩ…</span>
+<main class="layout">
+  <section class="panel" id="cfg-w"></section>
+  <section class="center">
+    <div class="statusbar" id="status"></div>
+    <div class="board" id="board"></div>
+    <div class="controls">
+      <button class="btn primary" id="b-start"></button>
+      <button class="btn" id="b-step"><i class="fa-solid fa-forward-step"></i> Đi 1 nước</button>
+      <button class="btn danger" id="b-reset"><i class="fa-solid fa-rotate-right"></i> Reset</button>
+      <button class="btn" id="b-flip"><i class="fa-solid fa-arrows-up-down"></i> Lật bàn</button>
     </div>
-    <div class="chat-log" id="logA"></div>
-  </div>
-
-  <div class="center-col">
-    <div class="vs-badge">VS</div>
-    <div class="turn-counter">Lượt<span id="turnCount">0</span></div>
-  </div>
-
-  <!-- Agent B -->
-  <div class="agent-col agent-b">
-    <div class="agent-header">
-      <div class="dot"></div>
-      <div>
-        Agent B
-        <span class="model-badge" id="badgeB">—</span>
-      </div>
-      <span class="thinking-indicator" id="thinkB" style="display:none">✦ đang suy nghĩ…</span>
+    <div class="options">
+      <label>Độ trễ giữa các nước (ms)<input id="o-delay" type="number" min="0" step="100" value="800"></label>
+      <label>Số lần thử lại khi sai nước<input id="o-retries" type="number" min="0" max="10" value="3"></label>
+      <label>Timeout mỗi request (giây)<input id="o-timeout" type="number" min="5" max="600" value="120"></label>
+      <label>Khi hết lượt thử
+        <select id="o-fail"><option value="random">Đi nước ngẫu nhiên</option><option value="forfeit">Xử thua</option></select>
+      </label>
+      <label class="chk"><input id="o-debug" type="checkbox"> Debug (log phản hồi thô)</label>
+      <label class="chk"><input id="o-savekeys" type="checkbox"> Lưu API key vào trình duyệt</label>
+      <button class="btn" id="b-pgn"><i class="fa-solid fa-copy"></i> Copy PGN</button>
+      <button class="btn" id="b-fen"><i class="fa-solid fa-copy"></i> Copy FEN</button>
     </div>
-    <div class="chat-log" id="logB"></div>
-  </div>
-</div>
+  </section>
+  <section class="panel" id="cfg-b"></section>
+</main>
 
-<div class="status-bar">
-  <div class="status-dot" id="statusDot"></div>
-  <span id="statusText">Chưa bắt đầu. Nhập API key và nhấn Bắt đầu.</span>
-</div>
+<section class="bottom">
+  <div class="box">
+    <h3><i class="fa-solid fa-list-ol"></i> Nước đi</h3>
+    <div class="moves" id="moves"></div>
+  </div>
+  <div class="box">
+    <h3><i class="fa-solid fa-terminal"></i> Log <span class="sp"></span><button class="ib" id="b-clearlog" title="Xóa log"><i class="fa-solid fa-trash"></i></button></h3>
+    <div class="logbox" id="log"></div>
+  </div>
+</section>
 
 <script>
-  // ── State ──────────────────────────────────────────────────────────
-  let historyA = [];   // messages từ góc nhìn A: A là "assistant", B là "user"
-  let historyB = [];   // messages từ góc nhìn B: B là "assistant", A là "user"
-  let running = false;
-  let turnCount = 0;
-  let timeoutId = null;
+(() => {
+'use strict';
 
-  // ── Helpers ────────────────────────────────────────────────────────
-  function addMsg(log, text, cls, turnLabel) {
-    const wrap = document.createElement('div');
-    if (turnLabel) {
-      const tl = document.createElement('div');
-      tl.className = 'msg-turn';
-      tl.textContent = turnLabel;
-      wrap.appendChild(tl);
+/* ======================= Chess engine ======================= */
+const FILES = 'abcdefgh';
+const KN = [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]];
+const KG = [[-1,-1],[-1,0],[-1,1],[0,-1],[0,1],[1,-1],[1,0],[1,1]];
+const DIAG = [[-1,-1],[-1,1],[1,-1],[1,1]];
+const ORTH = [[-1,0],[1,0],[0,-1],[0,1]];
+const sqName = i => FILES[i & 7] + (8 - (i >> 3));
+const other = c => (c === 'w' ? 'b' : 'w');
+const inb = (r, c) => r >= 0 && r < 8 && c >= 0 && c < 8;
+
+function initialState() {
+  const b = new Array(64).fill(null);
+  const back = ['R','N','B','Q','K','B','N','R'];
+  for (let c = 0; c < 8; c++) {
+    b[c] = 'b' + back[c]; b[8 + c] = 'bP';
+    b[48 + c] = 'wP'; b[56 + c] = 'w' + back[c];
+  }
+  return { board: b, turn: 'w', castle: { wK: true, wQ: true, bK: true, bQ: true }, ep: -1, half: 0, full: 1 };
+}
+
+function attacked(b, sq, by) {
+  const r = sq >> 3, c = sq & 7;
+  const pr = by === 'w' ? r + 1 : r - 1;
+  if (pr >= 0 && pr < 8) {
+    for (const dc of [-1, 1]) {
+      const cc = c + dc;
+      if (cc >= 0 && cc < 8 && b[pr * 8 + cc] === by + 'P') return true;
     }
-    const msg = document.createElement('div');
-    msg.className = `message ${cls}`;
-    msg.textContent = text;
-    wrap.appendChild(msg);
-    log.appendChild(wrap);
-    log.scrollTop = log.scrollHeight;
   }
-
-  function setStatus(text, active = false) {
-    document.getElementById('statusText').textContent = text;
-    document.getElementById('statusDot').className = 'status-dot' + (active ? ' active' : '');
-  }
-
-  function setThinking(agent, show) {
-    document.getElementById(agent === 'A' ? 'thinkA' : 'thinkB').style.display = show ? 'inline' : 'none';
-  }
-
-  // ── Groq API call (no system prompt) ──────────────────────────────
-  async function callGroq(apiKey, model, messages) {
-    const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${apiKey}`
-      },
-      body: JSON.stringify({
-        model,
-        messages,           // no system message — pure history
-        max_tokens: 300,
-        temperature: 0.9
-      })
-    });
-    if (!res.ok) {
-      const err = await res.json().catch(() => ({}));
-      throw new Error(err?.error?.message || `HTTP ${res.status}`);
+  for (const [dr, dc] of KN) { const rr = r + dr, cc = c + dc; if (inb(rr, cc) && b[rr * 8 + cc] === by + 'N') return true; }
+  for (const [dr, dc] of KG) { const rr = r + dr, cc = c + dc; if (inb(rr, cc) && b[rr * 8 + cc] === by + 'K') return true; }
+  for (const [dr, dc] of DIAG) {
+    let rr = r + dr, cc = c + dc;
+    while (inb(rr, cc)) {
+      const p = b[rr * 8 + cc];
+      if (p) { if (p[0] === by && (p[1] === 'B' || p[1] === 'Q')) return true; break; }
+      rr += dr; cc += dc;
     }
-    const data = await res.json();
-    return data.choices[0].message.content.trim();
   }
+  for (const [dr, dc] of ORTH) {
+    let rr = r + dr, cc = c + dc;
+    while (inb(rr, cc)) {
+      const p = b[rr * 8 + cc];
+      if (p) { if (p[0] === by && (p[1] === 'R' || p[1] === 'Q')) return true; break; }
+      rr += dr; cc += dc;
+    }
+  }
+  return false;
+}
 
-  // ── Conversation loop ──────────────────────────────────────────────
-  async function tick() {
-    if (!running) return;
+const findKing = (b, color) => b.indexOf(color + 'K');
 
-    const apiKey = document.getElementById('apiKey').value.trim();
-    const modelA = document.getElementById('modelA').value;
-    const modelB = document.getElementById('modelB').value;
-    const delay  = parseInt(document.getElementById('delaySelect').value);
-
-    // Random chọn ai nói trước lượt này (sau lượt đầu)
-    // Lượt đầu: A bắt đầu. Sau đó random.
-    const whoSpeaks = (turnCount === 0)
-      ? 'A'
-      : (Math.random() < 0.5 ? 'A' : 'B');
-
-    turnCount++;
-    document.getElementById('turnCount').textContent = turnCount;
-
-    const logA = document.getElementById('logA');
-    const logB = document.getElementById('logB');
-
-    try {
-      if (whoSpeaks === 'A') {
-        // ── Agent A speaks ──
-        setThinking('A', true);
-        setStatus(`Lượt ${turnCount}: Agent A (${modelA}) đang suy nghĩ…`, true);
-
-        // Nếu là lượt đầu, A tự mở đầu với 1 user-turn rỗng kick-start
-        let messagesForA = [...historyA];
-        if (turnCount === 1) {
-          messagesForA = [{ role: 'user', content: 'Hello. Who are you? What kind of AI are you?' }];
-        }
-
-        const replyA = await callGroq(apiKey, modelA, messagesForA);
-        setThinking('A', false);
-
-        addMsg(logA, replyA, 'msg-a', `Lượt ${turnCount} — Agent A nói:`);
-
-        // Cập nhật lịch sử
-        if (turnCount === 1) {
-          historyA.push({ role: 'user', content: 'Hello. Who are you? What kind of AI are you?' });
-        }
-        historyA.push({ role: 'assistant', content: replyA });
-
-        // B nhận lời của A làm user message
-        historyB.push({ role: 'user', content: replyA });
-
-        addMsg(logB, `[Nhận từ A]: ${replyA}`, 'msg-system');
-
-      } else {
-        // ── Agent B speaks ──
-        setThinking('B', true);
-        setStatus(`Lượt ${turnCount}: Agent B (${modelB}) đang suy nghĩ…`, true);
-
-        const replyB = await callGroq(apiKey, modelB, historyB);
-        setThinking('B', false);
-
-        addMsg(logB, replyB, 'msg-b', `Lượt ${turnCount} — Agent B nói:`);
-
-        historyB.push({ role: 'assistant', content: replyB });
-
-        // A nhận lời của B làm user message
-        historyA.push({ role: 'user', content: replyB });
-
-        addMsg(logA, `[Nhận từ B]: ${replyB}`, 'msg-system');
+function pseudo(st) {
+  const b = st.board, t = st.turn, moves = [];
+  const push = (from, to, extra) => moves.push(Object.assign({ from, to, piece: b[from], capture: b[to] || null }, extra || {}));
+  for (let i = 0; i < 64; i++) {
+    const p = b[i];
+    if (!p || p[0] !== t) continue;
+    const r = i >> 3, c = i & 7, type = p[1];
+    if (type === 'P') {
+      const d = t === 'w' ? -1 : 1, start = t === 'w' ? 6 : 1, last = t === 'w' ? 0 : 7;
+      const r1 = r + d;
+      if (r1 < 0 || r1 > 7) continue;
+      const addP = (to, extra) => {
+        if ((to >> 3) === last) { for (const pr of ['Q', 'R', 'B', 'N']) push(i, to, Object.assign({ promo: pr }, extra)); }
+        else push(i, to, extra);
+      };
+      if (!b[r1 * 8 + c]) {
+        addP(r1 * 8 + c);
+        if (r === start && !b[(r + 2 * d) * 8 + c]) push(i, (r + 2 * d) * 8 + c, { double: true });
       }
+      for (const dc of [-1, 1]) {
+        const cc = c + dc;
+        if (cc < 0 || cc > 7) continue;
+        const to = r1 * 8 + cc;
+        if (b[to] && b[to][0] !== t) addP(to);
+        else if (to === st.ep) push(i, to, { ep: true, capture: other(t) + 'P' });
+      }
+    } else if (type === 'N' || type === 'K') {
+      for (const [dr, dc] of (type === 'N' ? KN : KG)) {
+        const rr = r + dr, cc = c + dc;
+        if (!inb(rr, cc)) continue;
+        const to = rr * 8 + cc;
+        if (!b[to] || b[to][0] !== t) push(i, to);
+      }
+      if (type === 'K') {
+        const home = t === 'w' ? 60 : 4, foe = other(t);
+        if (i === home && !attacked(b, i, foe)) {
+          if (st.castle[t + 'K'] && !b[home + 1] && !b[home + 2] && b[home + 3] === t + 'R' &&
+              !attacked(b, home + 1, foe) && !attacked(b, home + 2, foe)) push(i, home + 2, { castle: 'K' });
+          if (st.castle[t + 'Q'] && !b[home - 1] && !b[home - 2] && !b[home - 3] && b[home - 4] === t + 'R' &&
+              !attacked(b, home - 1, foe) && !attacked(b, home - 2, foe)) push(i, home - 2, { castle: 'Q' });
+        }
+      }
+    } else {
+      const dirs = type === 'B' ? DIAG : type === 'R' ? ORTH : DIAG.concat(ORTH);
+      for (const [dr, dc] of dirs) {
+        let rr = r + dr, cc = c + dc;
+        while (inb(rr, cc)) {
+          const to = rr * 8 + cc;
+          if (!b[to]) push(i, to);
+          else { if (b[to][0] !== t) push(i, to); break; }
+          rr += dr; cc += dc;
+        }
+      }
+    }
+  }
+  return moves;
+}
 
-      setStatus(`Lượt ${turnCount} xong. Tiếp theo sau ${delay/1000}s…`, false);
+function apply(st, m) {
+  const b = st.board.slice(), t = st.turn, castle = Object.assign({}, st.castle);
+  b[m.to] = m.promo ? t + m.promo : m.piece;
+  b[m.from] = null;
+  if (m.ep) b[m.to + (t === 'w' ? 8 : -8)] = null;
+  if (m.castle === 'K') { b[m.to - 1] = b[m.to + 1]; b[m.to + 1] = null; }
+  if (m.castle === 'Q') { b[m.to + 1] = b[m.to - 2]; b[m.to - 2] = null; }
+  if (m.piece[1] === 'K') { castle[t + 'K'] = false; castle[t + 'Q'] = false; }
+  for (const s of [m.from, m.to]) {
+    if (s === 63) castle.wK = false;
+    if (s === 56) castle.wQ = false;
+    if (s === 7) castle.bK = false;
+    if (s === 0) castle.bQ = false;
+  }
+  return {
+    board: b, turn: other(t), castle,
+    ep: m.double ? (m.from + m.to) / 2 : -1,
+    half: (m.piece[1] === 'P' || m.capture) ? 0 : st.half + 1,
+    full: st.full + (t === 'b' ? 1 : 0)
+  };
+}
 
+function legal(st) {
+  const out = [];
+  for (const m of pseudo(st)) {
+    const ns = apply(st, m);
+    const k = findKing(ns.board, st.turn);
+    if (k >= 0 && !attacked(ns.board, k, ns.turn)) out.push(m);
+  }
+  return out;
+}
+
+function sanOf(st, m, legalList) {
+  let s;
+  if (m.castle) s = m.castle === 'K' ? 'O-O' : 'O-O-O';
+  else {
+    const type = m.piece[1], to = sqName(m.to);
+    if (type === 'P') {
+      s = (m.capture ? FILES[m.from & 7] + 'x' : '') + to + (m.promo ? '=' + m.promo : '');
+    } else {
+      let dis = '';
+      const rivals = legalList.filter(o => o !== m && o.piece === m.piece && o.to === m.to);
+      if (rivals.length) {
+        const sameFile = rivals.some(o => (o.from & 7) === (m.from & 7));
+        const sameRank = rivals.some(o => (o.from >> 3) === (m.from >> 3));
+        if (!sameFile) dis = FILES[m.from & 7];
+        else if (!sameRank) dis = String(8 - (m.from >> 3));
+        else dis = sqName(m.from);
+      }
+      s = type + dis + (m.capture ? 'x' : '') + to;
+    }
+  }
+  const ns = apply(st, m);
+  const k = findKing(ns.board, ns.turn);
+  if (k >= 0 && attacked(ns.board, k, st.turn)) s += legal(ns).length ? '+' : '#';
+  return s;
+}
+
+const uciOf = m => sqName(m.from) + sqName(m.to) + (m.promo ? m.promo.toLowerCase() : '');
+
+function toFen(st) {
+  const rows = [];
+  for (let r = 0; r < 8; r++) {
+    let row = '', e = 0;
+    for (let c = 0; c < 8; c++) {
+      const p = st.board[r * 8 + c];
+      if (!p) { e++; continue; }
+      if (e) { row += e; e = 0; }
+      row += p[0] === 'w' ? p[1] : p[1].toLowerCase();
+    }
+    if (e) row += e;
+    rows.push(row);
+  }
+  const cs = (st.castle.wK ? 'K' : '') + (st.castle.wQ ? 'Q' : '') + (st.castle.bK ? 'k' : '') + (st.castle.bQ ? 'q' : '');
+  return `${rows.join('/')} ${st.turn} ${cs || '-'} ${st.ep >= 0 ? sqName(st.ep) : '-'} ${st.half} ${st.full}`;
+}
+
+function asciiBoard(st) {
+  const lines = [];
+  for (let r = 0; r < 8; r++) {
+    const cells = [];
+    for (let c = 0; c < 8; c++) {
+      const p = st.board[r * 8 + c];
+      cells.push(p ? (p[0] === 'w' ? p[1] : p[1].toLowerCase()) : '.');
+    }
+    lines.push(`${8 - r} ${cells.join(' ')}`);
+  }
+  lines.push('  a b c d e f g h');
+  return lines.join('\n');
+}
+
+function posKey(st, legalList) {
+  const epOK = legalList.some(m => m.ep);
+  return st.board.map(p => (p ? (p[0] === 'w' ? p[1] : p[1].toLowerCase()) : '.')).join('') + st.turn +
+    (st.castle.wK ? 'K' : '') + (st.castle.wQ ? 'Q' : '') + (st.castle.bK ? 'k' : '') + (st.castle.bQ ? 'q' : '') +
+    (epOK ? st.ep : '');
+}
+
+function insufficient(b) {
+  const minors = [];
+  for (let i = 0; i < 64; i++) {
+    const p = b[i];
+    if (!p || p[1] === 'K') continue;
+    if (p[1] === 'P' || p[1] === 'R' || p[1] === 'Q') return false;
+    minors.push({ t: p[1], sq: ((i >> 3) + (i & 7)) & 1 });
+  }
+  if (minors.length <= 1) return true;
+  if (minors.every(x => x.t === 'B')) return minors.every(x => x.sq === minors[0].sq);
+  return false;
+}
+
+/* ======================= State ======================= */
+const $ = id => document.getElementById(id);
+const G = { st: null, legal: [], sanList: [], keys: [], sans: [], last: null, over: false, result: '*', reason: '', check: false };
+const S = { busy: false, stop: false, ctrl: null, wake: null, flip: false, thinking: null, lastReply: { w: '', b: '' } };
+const PIECE_ICON = { P: 'fa-chess-pawn', N: 'fa-chess-knight', B: 'fa-chess-bishop', R: 'fa-chess-rook', Q: 'fa-chess-queen', K: 'fa-chess-king' };
+const DEF_BASE = { openai: 'https://api.openai.com/v1', anthropic: 'https://api.anthropic.com' };
+const STORE_KEY = 'aichess.cfg.v1';
+
+function refreshLegal() {
+  G.legal = legal(G.st);
+  G.sanList = G.legal.map(m => ({ m, san: sanOf(G.st, m, G.legal) }));
+}
+
+function evaluate() {
+  const k = findKing(G.st.board, G.st.turn);
+  G.check = k >= 0 && attacked(G.st.board, k, other(G.st.turn));
+  if (!G.legal.length) {
+    G.over = true;
+    if (G.check) { G.result = G.st.turn === 'w' ? '0-1' : '1-0'; G.reason = 'Chiếu hết'; }
+    else { G.result = '1/2-1/2'; G.reason = 'Hết nước đi (hòa pat)'; }
+  } else if (G.st.half >= 100) {
+    G.over = true; G.result = '1/2-1/2'; G.reason = 'Luật 50 nước';
+  } else if (insufficient(G.st.board)) {
+    G.over = true; G.result = '1/2-1/2'; G.reason = 'Không đủ lực lượng chiếu hết';
+  } else {
+    const key = G.keys[G.keys.length - 1];
+    if (G.keys.filter(x => x === key).length >= 3) { G.over = true; G.result = '1/2-1/2'; G.reason = 'Lặp lại thế cờ 3 lần'; }
+  }
+}
+
+function newGame() {
+  G.st = initialState();
+  refreshLegal();
+  G.keys = [posKey(G.st, G.legal)];
+  G.sans = []; G.last = null; G.over = false; G.result = '*'; G.reason = ''; G.check = false;
+  S.lastReply = { w: '', b: '' };
+  $('w-reply').textContent = '—'; $('b-reply').textContent = '—';
+  render();
+}
+
+function commit(m) {
+  const entry = G.sanList.find(x => x.m === m);
+  const san = entry ? entry.san : sanOf(G.st, m, G.legal);
+  G.sans.push(san);
+  G.st = apply(G.st, m);
+  refreshLegal();
+  G.keys.push(posKey(G.st, G.legal));
+  G.last = { from: m.from, to: m.to };
+  evaluate();
+  render();
+  return san;
+}
+
+/* ======================= Rendering ======================= */
+function renderBoard() {
+  const frag = document.createDocumentFragment();
+  const kingSq = G.check ? findKing(G.st.board, G.st.turn) : -1;
+  for (let dr = 0; dr < 8; dr++) {
+    for (let dc = 0; dc < 8; dc++) {
+      const r = S.flip ? 7 - dr : dr, c = S.flip ? 7 - dc : dc, i = r * 8 + c;
+      const el = document.createElement('div');
+      el.className = 'sq ' + (((r + c) & 1) ? 'd' : 'l');
+      if (G.last && (G.last.from === i || G.last.to === i)) el.classList.add('last');
+      if (i === kingSq) el.classList.add('chk');
+      const p = G.st.board[i];
+      if (p) {
+        const ic = document.createElement('i');
+        ic.className = `fa-solid ${PIECE_ICON[p[1]]} ${p[0] === 'w' ? 'pw' : 'pb'}`;
+        el.appendChild(ic);
+      }
+      if (dc === 0) { const s = document.createElement('span'); s.className = 'coord r'; s.textContent = String(8 - r); el.appendChild(s); }
+      if (dr === 7) { const s = document.createElement('span'); s.className = 'coord f'; s.textContent = FILES[c]; el.appendChild(s); }
+      frag.appendChild(el);
+    }
+  }
+  $('board').replaceChildren(frag);
+}
+
+function renderMoves() {
+  const box = $('moves');
+  const frag = document.createDocumentFragment();
+  for (let i = 0; i < G.sans.length; i += 2) {
+    const n = document.createElement('span'); n.className = 'n'; n.textContent = (i / 2 + 1) + '.';
+    const a = document.createElement('span'); a.textContent = G.sans[i];
+    const b = document.createElement('span'); b.textContent = G.sans[i + 1] || '';
+    frag.append(n, a, b);
+  }
+  box.replaceChildren(frag);
+  box.scrollTop = box.scrollHeight;
+}
+
+const sideName = s => {
+  const m = ($(s + '-model') && $(s + '-model').value.trim()) || '';
+  return (s === 'w' ? 'Trắng' : 'Đen') + (m ? ` (${m})` : '');
+};
+
+function renderStatus() {
+  const el = $('status');
+  el.classList.toggle('over', G.over);
+  let html;
+  if (G.over) {
+    const txt = G.result === '1/2-1/2' ? 'Hòa' : (G.result === '1-0' ? `${sideName('w')} thắng` : `${sideName('b')} thắng`);
+    html = `<i class="fa-solid fa-flag-checkered"></i><b></b>`;
+    el.innerHTML = html;
+    el.querySelector('b').textContent = `${txt} — ${G.reason} (${G.result})`;
+  } else if (S.thinking) {
+    el.innerHTML = `<i class="fa-solid fa-circle-notch fa-spin"></i><span></span>`;
+    el.querySelector('span').textContent = `${sideName(S.thinking)} đang suy nghĩ…`;
+  } else {
+    el.innerHTML = `<i class="fa-solid fa-chess-board"></i><span></span>`;
+    el.querySelector('span').textContent = `Lượt: ${sideName(G.st.turn)} · nước ${G.st.full}` + (G.check ? ' · ĐANG BỊ CHIẾU' : '');
+  }
+  $('cfg-w').classList.toggle('active', !G.over && G.st.turn === 'w');
+  $('cfg-b').classList.toggle('active', !G.over && G.st.turn === 'b');
+  for (const s of ['w', 'b']) $(s + '-think').hidden = S.thinking !== s;
+}
+
+function updateButtons() {
+  $('b-start').innerHTML = S.busy ? '<i class="fa-solid fa-pause"></i> Tạm dừng' : '<i class="fa-solid fa-play"></i> Bắt đầu';
+  $('b-step').disabled = S.busy || G.over;
+}
+
+function render() { renderBoard(); renderMoves(); renderStatus(); updateButtons(); }
+
+/* ======================= Logging ======================= */
+function log(level, msg) {
+  if (level === 'debug' && !$('o-debug').checked) return;
+  const box = $('log');
+  const d = document.createElement('div');
+  const t = document.createElement('span'); t.className = 't'; t.textContent = new Date().toLocaleTimeString('vi-VN', { hour12: false }) + ' ';
+  const m = document.createElement('span'); m.className = level; m.textContent = msg;
+  d.append(t, m);
+  box.appendChild(d);
+  while (box.childNodes.length > 500) box.removeChild(box.firstChild);
+  box.scrollTop = box.scrollHeight;
+}
+
+/* ======================= Config UI ======================= */
+const PRESETS = {
+  custom:     { label: 'Tùy chỉnh (tự nhập)', provider: null, base: '' },
+  openai:     { label: 'OpenAI',       provider: 'openai',    base: 'https://api.openai.com/v1' },
+  anthropic:  { label: 'Anthropic',    provider: 'anthropic', base: 'https://api.anthropic.com' },
+  openrouter: { label: 'OpenRouter',   provider: 'openai',    base: 'https://openrouter.ai/api/v1' },
+  deepseek:   { label: 'DeepSeek',     provider: 'openai',    base: 'https://api.deepseek.com/v1' },
+  groq:       { label: 'Groq',         provider: 'openai',    base: 'https://api.groq.com/openai/v1' },
+  together:   { label: 'Together AI',  provider: 'openai',    base: 'https://api.together.xyz/v1' },
+  ollama:     { label: 'Ollama (local)',    provider: 'openai', base: 'http://localhost:11434/v1' },
+  lmstudio:   { label: 'LM Studio (local)', provider: 'openai', base: 'http://localhost:1234/v1' }
+};
+
+function cfgHTML(s) {
+  const label = s === 'w' ? 'Trắng' : 'Đen';
+  const presetOpts = Object.entries(PRESETS).map(([k, p]) => `<option value="${k}">${p.label}</option>`).join('');
+  return `
+  <div class="ph"><i class="fa-solid fa-chess-king pk ${s}" style="font-size:22px"></i><h2>AI ${label}</h2>
+    <span id="${s}-think" hidden><i class="fa-solid fa-circle-notch fa-spin"></i></span></div>
+  <label>Preset
+    <select id="${s}-preset">${presetOpts}</select>
+  </label>
+  <label>Giao thức
+    <select id="${s}-provider">
+      <option value="openai">OpenAI-compatible (/chat/completions)</option>
+      <option value="anthropic">Anthropic Messages (/v1/messages)</option>
+    </select>
+  </label>
+  <label>Base URL (tự sửa được)
+    <input id="${s}-base" type="text" spellcheck="false" autocomplete="off" placeholder="https://your-proxy.example.com/v1">
+    <span class="hint" id="${s}-hint"></span>
+  </label>
+  <label>API key
+    <div class="row"><input id="${s}-key" type="password" spellcheck="false" autocomplete="off" placeholder="sk-...">
+    <button type="button" class="ib" data-eye="${s}" title="Hiện/ẩn"><i class="fa-solid fa-eye"></i></button></div>
+  </label>
+  <label>Tên model (gõ tự do hoặc chọn từ gợi ý)
+    <div class="row">
+      <input id="${s}-model" list="${s}-models" type="text" spellcheck="false" autocomplete="off" placeholder="gpt-4o / claude-sonnet-4-5 / tên bất kỳ">
+      <button type="button" class="ib" data-models="${s}" title="Tải danh sách model từ API"><i class="fa-solid fa-cloud-arrow-down"></i></button>
+    </div>
+    <datalist id="${s}-models"></datalist>
+  </label>
+  <div class="two">
+    <label>Temperature<input id="${s}-temp" type="number" step="0.1" min="0" max="2" placeholder="mặc định"></label>
+    <label>Max tokens<input id="${s}-max" type="number" min="1" step="1" placeholder="auto"></label>
+  </div>
+  <button type="button" class="btn" data-test="${s}"><i class="fa-solid fa-plug"></i> Test kết nối</button>
+  <label>Phản hồi gần nhất<div class="reply" id="${s}-reply">—</div></label>`;
+}
+
+const FIELDS = ['preset', 'provider', 'base', 'key', 'model', 'temp', 'max'];
+
+function readCfg(s) {
+  const g = k => $(`${s}-${k}`).value.trim();
+  const provider = g('provider');
+  return {
+    provider, base: g('base') || DEF_BASE[provider], key: g('key'), model: g('model'),
+    temp: g('temp'), max: g('max'),
+    timeout: Math.max(5, Number($('o-timeout').value) || 120)
+  };
+}
+
+function saveCfg() {
+  try {
+    const keep = $('o-savekeys').checked;
+    const data = { savekeys: keep, opts: {}, w: {}, b: {} };
+    for (const id of ['o-delay', 'o-retries', 'o-timeout', 'o-fail']) data.opts[id] = $(id).value;
+    data.opts['o-debug'] = $('o-debug').checked;
+    for (const s of ['w', 'b']) for (const f of FIELDS) {
+      if (f === 'key' && !keep) continue;
+      data[s][f] = $(`${s}-${f}`).value;
+    }
+    localStorage.setItem(STORE_KEY, JSON.stringify(data));
+  } catch (e) { log('warn', 'Không lưu được cấu hình: ' + e.message); }
+}
+
+function loadCfg() {
+  let data = null;
+  try { data = JSON.parse(localStorage.getItem(STORE_KEY) || 'null'); } catch (e) { data = null; }
+  for (const s of ['w', 'b']) {
+    for (const f of FIELDS) if (data && data[s] && data[s][f] !== undefined) $(`${s}-${f}`).value = data[s][f];
+    if (!$(`${s}-base`).value.trim()) $(`${s}-base`).value = DEF_BASE[$(`${s}-provider`).value];
+  }
+  if (data) {
+    $('o-savekeys').checked = !!data.savekeys;
+    for (const id of ['o-delay', 'o-retries', 'o-timeout', 'o-fail']) if (data.opts && data.opts[id] !== undefined) $(id).value = data.opts[id];
+    $('o-debug').checked = !!(data.opts && data.opts['o-debug']);
+  }
+}
+
+/* ======================= LLM calls ======================= */
+class ApiError extends Error { constructor(msg, status) { super(msg); this.status = status; } }
+
+function endpointFor(cfg) {
+  const base = cfg.base.replace(/\/+$/, '');
+  if (cfg.provider === 'anthropic') {
+    if (/\/messages$/.test(base)) return base;
+    if (/\/v1$/.test(base)) return base + '/messages';
+    return base + '/v1/messages';
+  }
+  return /\/chat\/completions$/.test(base) ? base : base + '/chat/completions';
+}
+
+async function callLLM(cfg, system, user, opts) {
+  opts = opts || {};
+  const ctrl = new AbortController();
+  if (opts.track) S.ctrl = ctrl;
+  let timedOut = false;
+  const timer = setTimeout(() => { timedOut = true; ctrl.abort(); }, cfg.timeout * 1000);
+  const url = endpointFor(cfg);
+  const maxTok = opts.maxTokens || (cfg.max ? parseInt(cfg.max, 10) : null);
+  let headers, body;
+  if (cfg.provider === 'anthropic') {
+    headers = {
+      'Content-Type': 'application/json',
+      'x-api-key': cfg.key,
+      'anthropic-version': '2023-06-01',
+      'anthropic-dangerous-direct-browser-access': 'true'
+    };
+    body = { model: cfg.model, max_tokens: maxTok || 1024, system, messages: [{ role: 'user', content: user }] };
+  } else {
+    headers = { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + cfg.key };
+    body = { model: cfg.model, messages: [{ role: 'system', content: system }, { role: 'user', content: user }] };
+    if (maxTok) body.max_tokens = maxTok;
+  }
+  if (cfg.temp !== '' && !isNaN(Number(cfg.temp))) body.temperature = Number(cfg.temp);
+  log('debug', `→ POST ${url}\n${JSON.stringify(body).slice(0, 1500)}`);
+  const t0 = performance.now();
+  try {
+    const res = await fetch(url, { method: 'POST', headers, body: JSON.stringify(body), signal: ctrl.signal });
+    const raw = await res.text();
+    log('debug', `← ${res.status} (${Math.round(performance.now() - t0)}ms)\n${raw.slice(0, 2000)}`);
+    let data = null;
+    try { data = JSON.parse(raw); } catch (e) { data = null; }
+    if (!res.ok) {
+      const em = (data && data.error && (data.error.message || data.error)) || raw.slice(0, 300) || res.statusText;
+      throw new ApiError(`HTTP ${res.status}: ${typeof em === 'string' ? em : JSON.stringify(em)}`, res.status);
+    }
+    if (!data) throw new ApiError('Phản hồi không phải JSON hợp lệ', res.status);
+    let text = '';
+    if (cfg.provider === 'anthropic') {
+      text = (data.content || []).filter(b => b.type === 'text').map(b => b.text).join('');
+    } else {
+      const msg = data.choices && data.choices[0] && data.choices[0].message;
+      let c = msg && msg.content;
+      if (Array.isArray(c)) c = c.map(x => (typeof x === 'string' ? x : x.text || '')).join('');
+      text = c || '';
+    }
+    if (!text.trim()) throw new ApiError('Phản hồi rỗng (model có thể đã dùng hết max tokens cho phần suy luận)', res.status);
+    return { text, ms: Math.round(performance.now() - t0) };
+  } catch (e) {
+    if (e.name === 'AbortError') throw new ApiError(timedOut ? `Timeout sau ${cfg.timeout}s` : 'Đã hủy', 0);
+    if (e instanceof ApiError) throw e;
+    throw new ApiError(`Lỗi mạng/CORS: ${e.message}`, 0);
+  } finally {
+    clearTimeout(timer);
+    if (opts.track && S.ctrl === ctrl) S.ctrl = null;
+  }
+}
+
+function buildPrompt(side, feedback) {
+  const color = side === 'w' ? 'White' : 'Black';
+  const system = `You are a strong chess engine playing ${color}. On every turn answer with exactly ONE move taken from the provided list of legal moves, written in SAN (examples: Nf3, exd5, O-O, e8=Q). Output only the move: no explanation, no punctuation, no markdown.`;
+  let hist = '';
+  for (let i = 0; i < G.sans.length; i++) hist += (i % 2 === 0 ? `${i / 2 + 1}. ` : '') + G.sans[i] + ' ';
+  let user = `Position (FEN): ${toFen(G.st)}\n` +
+    `Board (uppercase = White, lowercase = Black, rank 8 at top):\n${asciiBoard(G.st)}\n` +
+    `Moves so far: ${hist.trim() || '(none)'}\n` +
+    `Side to move: ${color} (move ${G.st.full})${G.check ? ' — you are in check' : ''}\n` +
+    `Legal moves: ${G.sanList.map(x => x.san).join(', ')}\n`;
+  if (feedback) user += `\nYour previous reply "${feedback}" did not match any legal move. Reply with exactly one move copied from the legal moves list.\n`;
+  user += '\nYour move:';
+  return { system, user };
+}
+
+function parseMove(text) {
+  const t = text
+    .replace(/<think>[\s\S]*?<\/think>/gi, ' ')
+    .replace(/<thinking>[\s\S]*?<\/thinking>/gi, ' ')
+    .replace(/0-0-0/g, 'O-O-O').replace(/0-0/g, 'O-O');
+  const exact = new Map(), uci = new Map(), ci = new Map();
+  for (const { m, san } of G.sanList) {
+    const base = san.replace(/[+#]+$/, '');
+    exact.set(base, m);
+    exact.set(base.replace('=', ''), m);
+    uci.set(uciOf(m), m);
+    const k = base.replace('=', '').toLowerCase();
+    ci.set(k, ci.has(k) ? null : m);
+  }
+  const tokens = t.split(/[^A-Za-z0-9=\-]+/).map(x => x.replace(/^-+|-+$/g, '')).filter(Boolean);
+  for (let i = tokens.length - 1; i >= 0; i--) {
+    const tok = tokens[i];
+    const nodash = tok.includes('O-O') ? tok : tok.replace(/-/g, '');
+    const hit = exact.get(tok) || exact.get(nodash) || uci.get(nodash.toLowerCase());
+    if (hit) return hit;
+    const c = ci.get(nodash.replace('=', '').toLowerCase());
+    if (c) return c;
+  }
+  return null;
+}
+
+/* ======================= Game loop ======================= */
+function sleep(ms) {
+  return new Promise(res => { S.wake = res; setTimeout(res, ms); });
+}
+
+function stopAll() {
+  S.stop = true;
+  if (S.wake) S.wake();
+  if (S.ctrl) S.ctrl.abort();
+}
+
+function setThinking(side) { S.thinking = side; renderStatus(); }
+
+function validateCfg(cfg, side) {
+  const miss = [];
+  if (!cfg.key) miss.push('API key');
+  if (!cfg.model) miss.push('tên model');
+  if (!cfg.base) miss.push('base URL');
+  if (miss.length) throw new Error(`AI ${side === 'w' ? 'Trắng' : 'Đen'} thiếu: ${miss.join(', ')}`);
+}
+
+function finishGame(result, reason) {
+  G.over = true; G.result = result; G.reason = reason;
+  render();
+}
+
+async function playTurn() {
+  const side = G.st.turn;
+  const cfg = readCfg(side);
+  validateCfg(cfg, side);
+  const retries = Math.max(0, Math.min(10, parseInt($('o-retries').value, 10) || 0));
+  let feedback = null;
+  for (let attempt = 1; attempt <= retries + 1; attempt++) {
+    if (S.stop) return false;
+    setThinking(side);
+    let res;
+    try {
+      const p = buildPrompt(side, feedback);
+      res = await callLLM(cfg, p.system, p.user, { track: true });
     } catch (e) {
-      setThinking('A', false);
-      setThinking('B', false);
-      setStatus(`❌ Lỗi: ${e.message}`, false);
-      addMsg(logA, `[Lỗi]: ${e.message}`, 'msg-system');
-      addMsg(logB, `[Lỗi]: ${e.message}`, 'msg-system');
-      running = false;
-      document.getElementById('startBtn').style.display = '';
-      document.getElementById('stopBtn').style.display = 'none';
+      setThinking(null);
+      if (S.stop) return false;
+      log('error', `[${sideName(side)}] lần ${attempt}/${retries + 1}: ${e.message}`);
+      if ([401, 403, 404].includes(e.status)) throw new Error(`Lỗi nghiêm trọng, dừng ván: ${e.message}`);
+      feedback = null;
+      if (attempt <= retries) await sleep(1000);
+      continue;
+    }
+    setThinking(null);
+    S.lastReply[side] = res.text;
+    $(`${side}-reply`).textContent = `${res.text.trim().slice(0, 600)}\n(${res.ms}ms)`;
+    const mv = parseMove(res.text);
+    if (mv) {
+      const san = commit(mv);
+      log('ok', `${side === 'w' ? G.st.full : G.st.full - 1}${side === 'w' ? '.' : '...'} ${san}  [${sideName(side)} · ${res.ms}ms]`);
+      return true;
+    }
+    feedback = res.text.trim().replace(/\s+/g, ' ').slice(0, 80);
+    log('warn', `[${sideName(side)}] lần ${attempt}/${retries + 1}: nước đi không hợp lệ: "${feedback}"`);
+  }
+  if (S.stop) return false;
+  if ($('o-fail').value === 'random') {
+    const pick = G.legal[Math.floor(Math.random() * G.legal.length)];
+    const san = commit(pick);
+    log('warn', `[${sideName(side)}] hết lượt thử, đi ngẫu nhiên: ${san}`);
+    return true;
+  }
+  const winner = side === 'w' ? '0-1' : '1-0';
+  log('error', `[${sideName(side)}] bị xử thua: không đưa ra được nước đi hợp lệ`);
+  finishGame(winner, `${side === 'w' ? 'Trắng' : 'Đen'} không đưa ra được nước đi hợp lệ`);
+  return true;
+}
+
+async function runLoop(single) {
+  if (S.busy || G.over) return;
+  S.busy = true; S.stop = false; updateButtons();
+  try {
+    while (!G.over && !S.stop) {
+      const moved = await playTurn();
+      if (!moved || single || G.over || S.stop) break;
+      await sleep(Math.max(0, parseInt($('o-delay').value, 10) || 0));
+    }
+  } catch (e) {
+    log('error', e.message);
+  } finally {
+    S.busy = false; S.thinking = null; S.stop = false;
+    render();
+    if (G.over) log('ok', `Kết thúc: ${G.result} — ${G.reason}`);
+  }
+}
+
+/* ======================= PGN / clipboard ======================= */
+function buildPgn() {
+  const d = new Date().toISOString().slice(0, 10).replace(/-/g, '.');
+  const h = (k, v) => `[${k} "${String(v).replace(/"/g, "'")}"]`;
+  let mt = '';
+  for (let i = 0; i < G.sans.length; i++) mt += (i % 2 === 0 ? `${i / 2 + 1}. ` : '') + G.sans[i] + ' ';
+  return [h('Event', 'AI vs AI'), h('Date', d), h('White', $('w-model').value.trim() || 'White'),
+    h('Black', $('b-model').value.trim() || 'Black'), h('Result', G.over ? G.result : '*'), '',
+    (mt + (G.over ? G.result : '*')).trim()].join('\n');
+}
+
+async function copyText(txt, label) {
+  try {
+    await navigator.clipboard.writeText(txt);
+    log('ok', `Đã copy ${label}`);
+  } catch (e) {
+    const ta = document.createElement('textarea');
+    ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    let ok = false;
+    try { ok = document.execCommand('copy'); } catch (e2) { ok = false; }
+    document.body.removeChild(ta);
+    log(ok ? 'ok' : 'error', ok ? `Đã copy ${label}` : `Không copy được ${label}: ${e.message}`);
+  }
+}
+
+/* ======================= Connection test / model list ======================= */
+async function testConn(side) {
+  const cfg = readCfg(side);
+  try { validateCfg(cfg, side); } catch (e) { log('error', e.message); return; }
+  log('info', `Test kết nối AI ${side === 'w' ? 'Trắng' : 'Đen'} → ${endpointFor(cfg)}`);
+  try {
+    const r = await callLLM(cfg, 'You are a connectivity test. Reply with the single word OK.', 'Ping', { maxTokens: cfg.provider === 'anthropic' ? 64 : (cfg.max ? parseInt(cfg.max, 10) : null) });
+    $(`${side}-reply`).textContent = `${r.text.trim().slice(0, 300)}\n(${r.ms}ms)`;
+    log('ok', `Kết nối OK (${r.ms}ms): ${r.text.trim().slice(0, 80)}`);
+  } catch (e) {
+    log('error', `Test thất bại: ${e.message}`);
+  }
+}
+
+function modelsUrl(cfg) {
+  let base = cfg.base.replace(/\/+$/, '').replace(/\/(chat\/completions|messages)$/, '');
+  if (cfg.provider === 'anthropic') return /\/v1$/.test(base) ? base + '/models' : base + '/v1/models';
+  return base + '/models';
+}
+
+function updateHint(s) {
+  const cfg = readCfg(s);
+  $(`${s}-hint`).textContent = '→ ' + endpointFor(cfg);
+}
+
+function syncPreset(s) {
+  const base = $(`${s}-base`).value.trim().replace(/\/+$/, '');
+  const prov = $(`${s}-provider`).value;
+  let hit = 'custom';
+  for (const [k, p] of Object.entries(PRESETS)) {
+    if (p.provider === prov && p.base === base) { hit = k; break; }
+  }
+  $(`${s}-preset`).value = hit;
+}
+
+async function fetchModels(side) {
+  const cfg = readCfg(side);
+  if (!cfg.base) { log('error', 'Chưa có base URL'); return; }
+  const url = modelsUrl(cfg);
+  const headers = cfg.provider === 'anthropic'
+    ? { 'x-api-key': cfg.key, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' }
+    : (cfg.key ? { 'Authorization': 'Bearer ' + cfg.key } : {});
+  log('info', `Tải danh sách model: ${url}`);
+  try {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 20000);
+    const res = await fetch(url, { headers, signal: ctrl.signal });
+    clearTimeout(timer);
+    const raw = await res.text();
+    log('debug', `← ${res.status}\n${raw.slice(0, 1500)}`);
+    if (!res.ok) throw new Error(`HTTP ${res.status}: ${raw.slice(0, 200)}`);
+    const data = JSON.parse(raw);
+    const list = Array.isArray(data) ? data : (data.data || data.models || []);
+    const ids = list.map(x => (typeof x === 'string' ? x : x.id || x.name || '')).filter(Boolean).sort();
+    if (!ids.length) throw new Error('API không trả về model nào');
+    const dl = $(`${side}-models`);
+    dl.replaceChildren(...ids.map(id => { const o = document.createElement('option'); o.value = id; return o; }));
+    log('ok', `Đã tải ${ids.length} model cho AI ${side === 'w' ? 'Trắng' : 'Đen'} — bấm vào ô model để chọn`);
+  } catch (e) {
+    log('error', `Không tải được danh sách model (vẫn có thể gõ tên model thủ công): ${e.name === 'AbortError' ? 'timeout' : e.message}`);
+  }
+}
+
+/* ======================= Init & events ======================= */
+function init() {
+  $('cfg-w').innerHTML = cfgHTML('w');
+  $('cfg-b').innerHTML = cfgHTML('b');
+  loadCfg();
+
+  for (const s of ['w', 'b']) {
+    const pre = $(`${s}-preset`), prov = $(`${s}-provider`), base = $(`${s}-base`);
+    if (!pre.value) pre.value = 'custom';
+    syncPreset(s);
+    updateHint(s);
+
+    pre.addEventListener('change', () => {
+      const p = PRESETS[pre.value];
+      if (p && p.provider) { prov.value = p.provider; base.value = p.base; }
+      updateHint(s); saveCfg();
+    });
+    prov.addEventListener('change', () => {
+      const v = base.value.trim();
+      if (!v || Object.values(DEF_BASE).includes(v)) base.value = DEF_BASE[prov.value];
+      syncPreset(s); updateHint(s); saveCfg();
+    });
+    base.addEventListener('input', () => { syncPreset(s); updateHint(s); });
+    $(`${s}-model`).addEventListener('input', renderStatus);
+  }
+
+  document.addEventListener('click', e => {
+    const eye = e.target.closest('[data-eye]');
+    if (eye) {
+      const inp = $(eye.dataset.eye + '-key');
+      const show = inp.type === 'password';
+      inp.type = show ? 'text' : 'password';
+      eye.innerHTML = `<i class="fa-solid ${show ? 'fa-eye-slash' : 'fa-eye'}"></i>`;
       return;
     }
+    const mdl = e.target.closest('[data-models]');
+    if (mdl) { fetchModels(mdl.dataset.models); return; }
+    const test = e.target.closest('[data-test]');
+    if (test) testConn(test.dataset.test);
+  });
 
-    if (running) {
-      timeoutId = setTimeout(tick, delay);
-    }
-  }
+  document.addEventListener('input', e => { if (e.target.closest('.panel,.options')) saveCfg(); });
+  document.addEventListener('change', e => { if (e.target.closest('.panel,.options')) saveCfg(); });
 
-  // ── Controls ───────────────────────────────────────────────────────
-  function startConversation() {
-    const apiKey = document.getElementById('apiKey').value.trim();
-    if (!apiKey) { alert('Vui lòng nhập Groq API Key!'); return; }
+  $('b-start').addEventListener('click', () => {
+    if (S.busy) { stopAll(); log('info', 'Tạm dừng…'); return; }
+    if (G.over) { log('warn', 'Ván đã kết thúc, bấm Reset để chơi lại.'); return; }
+    runLoop(false);
+  });
+  $('b-step').addEventListener('click', () => runLoop(true));
+  $('b-reset').addEventListener('click', async () => {
+    stopAll();
+    while (S.busy) await new Promise(r => setTimeout(r, 30));
+    newGame();
+    log('info', 'Ván mới.');
+  });
+  $('b-flip').addEventListener('click', () => { S.flip = !S.flip; renderBoard(); });
+  $('b-pgn').addEventListener('click', () => copyText(buildPgn(), 'PGN'));
+  $('b-fen').addEventListener('click', () => copyText(toFen(G.st), 'FEN'));
+  $('b-clearlog').addEventListener('click', () => $('log').replaceChildren());
 
-    running = true;
-    turnCount = 0;
-    historyA = [];
-    historyB = [];
-    document.getElementById('turnCount').textContent = 0;
+  newGame();
+  log('info', 'Sẵn sàng. Điền cấu hình cho cả hai AI rồi bấm Bắt đầu.');
+}
 
-    const modelA = document.getElementById('modelA').value;
-    const modelB = document.getElementById('modelB').value;
-    document.getElementById('badgeA').textContent = modelA.split('-').slice(0,3).join('-');
-    document.getElementById('badgeB').textContent = modelB.split('-').slice(0,3).join('-');
-
-    document.getElementById('startBtn').style.display = 'none';
-    document.getElementById('stopBtn').style.display = '';
-
-    document.getElementById('logA').innerHTML = '';
-    document.getElementById('logB').innerHTML = '';
-
-    setStatus('Đang khởi động cuộc trò chuyện…', true);
-    tick();
-  }
-
-  function stopConversation() {
-    running = false;
-    if (timeoutId) clearTimeout(timeoutId);
-    setThinking('A', false);
-    setThinking('B', false);
-    document.getElementById('startBtn').style.display = '';
-    document.getElementById('stopBtn').style.display = 'none';
-    setStatus(`Đã dừng sau ${turnCount} lượt.`, false);
-  }
-
-  function clearAll() {
-    stopConversation();
-    turnCount = 0;
-    historyA = [];
-    historyB = [];
-    document.getElementById('turnCount').textContent = 0;
-    document.getElementById('logA').innerHTML = '';
-    document.getElementById('logB').innerHTML = '';
-    document.getElementById('badgeA').textContent = '—';
-    document.getElementById('badgeB').textContent = '—';
-    setStatus('Đã xoá. Sẵn sàng bắt đầu lại.', false);
-  }
+init();
+})();
 </script>
 </body>
 </html>
